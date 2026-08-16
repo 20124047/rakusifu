@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>シフト提出</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container mt-4 mb-5" style="max-width: 600px;">
+        <div class="card shadow-sm p-4">
+            <h1 class="h3 mb-4 text-primary text-center">1週間シフト一括提出</h1>
+
+            <form action="/complete" method="POST">
+                <!-- 名前入力 -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold">名前</label>
+                    <input type="text" name="name" class="form-control" placeholder="例：山田 太郎" required>
+                </div>
+
+                <!-- 提出開始日の選択 -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold">提出開始日（この日から1週間分）</label>
+                    <input type="date" id="start-date" class="form-control" required>
+                </div>
+
+                <p class="fw-bold mb-2">シフト希望</p>
+                <div class="card p-3 bg-white mb-4">
+                    <div id="days-container"></div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg">7日分まとめて提出する</button>
+                    <a href="/" class="btn btn-outline-secondary">キャンセル</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const startDateInput = document.getElementById('start-date');
+        const container = document.getElementById('days-container');
+
+        // 今日の日付を YYYY-MM-DD 形式で初期値にセット
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        startDateInput.value = `${yyyy}-${mm}-${dd}`;
+
+        // 7日分の表示を生成する関数
+        function renderDays(baseDateStr) {
+            container.innerHTML = '';
+            const baseDate = new Date(baseDateStr);
+
+            for (let i = 0; i < 7; i++) {
+                let targetDate = new Date(baseDate);
+                targetDate.setDate(baseDate.getDate() + i);
+
+                // 年を下2桁にする (例: 26/07/21)
+                let yy = String(targetDate.getFullYear()).slice(-2);
+                let m = String(targetDate.getMonth() + 1).padStart(2, '0');
+                let d = String(targetDate.getDate()).padStart(2, '0');
+                let formattedDate = `${yy}/${m}/${d}`;
+
+                // 曜日取得
+                const weekDays = ['日', '月', '火', '水', '木', '金', '土'];
+                let dayOfWeek = weekDays[targetDate.getDay()];
+
+                const row = document.createElement('div');
+                row.className = 'row align-items-center mb-3 pb-2 border-bottom';
+                row.innerHTML = `
+                    <div class="col-6 fw-bold">
+                        ${formattedDate} (${dayOfWeek})
+                        <input type="hidden" name="dates" value="${formattedDate}">
+                    </div>
+                    <div class="col-6">
+                        <select name="statuses" class="form-select form-select-sm">
+                            <option value="可能">可能</option>
+                            <option value="不可" selected>不可</option>
+                        </select>
+                    </div>
+                `;
+                container.appendChild(row);
+            }
+        }
+
+        // 初期表示
+        renderDays(startDateInput.value);
+
+        // カレンダーで開始日を変えたら7日分を再計算
+        startDateInput.addEventListener('change', (e) => {
+            if (e.target.value) {
+                renderDays(e.target.value);
+            }
+        });
+    </script>
+</body>
+</html>

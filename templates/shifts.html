@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>シフト一覧</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container mt-5" style="max-width: 800px;">
+        <div class="card shadow-sm p-4">
+            <h1 class="h3 mb-4 text-primary">シフト一覧</h1>
+
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>名前</th>
+                        <th>日付（YY/MM/DD）</th>
+                        <th>勤務可否</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for shift in shifts %}
+                    <tr>
+                        <td>{{ shift[0] }}</td>
+                        <td>{{ shift[1] }}</td>
+                        <td>{{ shift[2] }}</td>
+                        <td>
+                            {% if shift[3] == '可能' %}
+                                <span class="badge bg-success">可能</span>
+                            {% else %}
+                                <span class="badge bg-secondary">不可</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form action="/delete" method="POST" onsubmit="return confirm('本当に削除しますか？');" style="display:inline;">
+                                <input type="hidden" name="id" value="{{ shift[0] }}">
+                                <button type="submit" class="btn btn-danger btn-sm">削除</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="mt-3">
+                <a href="/submit" class="btn btn-outline-primary">＋ シフトを追加する</a>
+                <a href="/" class="btn btn-outline-secondary">トップへ戻る</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
